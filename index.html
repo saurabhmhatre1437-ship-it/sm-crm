@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SM CRM</title>
+<meta name="theme-color" content="#0b1530">
+<meta name="description" content="Saurabh Mobiles staff CRM: attendance, sales, customers, calls and incentives.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SM CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#0b1530;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b1530}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1530;color:#cfd8ef;font:600 15px system-ui,sans-serif;transition:opacity .4s}
+#splash img{width:110px;height:110px;border-radius:50%;background:#fff}
+#splash.hide{opacity:0;pointer-events:none}
+#off{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0b1530;color:#fff;font:16px system-ui,sans-serif;text-align:center;padding:24px}
+#off button{font:600 15px system-ui;padding:10px 22px;border-radius:10px;border:0;background:#1688d0;color:#fff}
+</style>
+</head>
+<body>
+<iframe id="crm" title="Saurabh Mobiles CRM" allow="camera; clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbzRV3l2e-xbpQFCp2VLtYf_7p_CXig5zFpsbUG7PBGQ2tgX4U0ZFDxiHJAgTBL7BMKq/exec"></iframe>
+<div id="splash"><img src="icon-192.png" alt=""><div>Saurabh Mobiles CRM</div></div>
+<div id="off"><img src="icon-192.png" alt="" width="90" height="90" style="border-radius:50%;background:#fff"><b>No internet</b><span>Connect to mobile data or Wi-Fi and try again.</span><button onclick="location.reload()">Try again</button></div>
+<script>
+var f=document.getElementById('crm'),s=document.getElementById('splash');
+f.addEventListener('load',function(){s.classList.add('hide')});
+setTimeout(function(){s.classList.add('hide')},8000);
+function net(){document.getElementById('off').style.display=navigator.onLine?'none':'flex'}
+addEventListener('online',function(){net();location.reload()});addEventListener('offline',net);net();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
