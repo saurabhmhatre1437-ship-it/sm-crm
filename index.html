@@ -34,6 +34,21 @@ setTimeout(function(){s.classList.add('hide')},8000);
 function net(){document.getElementById('off').style.display=navigator.onLine?'none':'flex'}
 addEventListener('online',function(){net();location.reload()});addEventListener('offline',net);net();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+/* Phone notifications: the CRM inside this page asks, this page answers with this phone's push address. */
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function raw(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function push(d,key){
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator))return {perm:ios?'ios':'none'};
+  if(d==='on'&&Notification.permission==='default')await Notification.requestPermission();
+  var r={perm:Notification.permission};if(r.perm!=='granted')return r;
+  var g=await navigator.serviceWorker.ready,s=await g.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey&&b64(s.options.applicationServerKey)!==key){await s.unsubscribe();s=null}
+  if(!s)s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw(key)});
+  r.sub={e:s.endpoint,k:b64(s.getKey('p256dh')),a:b64(s.getKey('auth'))};return r}
+addEventListener('message',function(e){
+  var m=e.data;if(!m||m.sm!=='push'||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||typeof m.key!=='string')return;
+  push(m.do,m.key).catch(function(x){console.log('push',x);return {perm:Notification.permission}}).then(function(r){r.sm='push';r.id=m.id;e.source.postMessage(r,e.origin)})});
 </script>
 </body>
 </html>
